@@ -1,6 +1,7 @@
 """Fixtures compartidos por todos los tests."""
 
 import pytest
+import base64
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
@@ -10,6 +11,7 @@ from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 from utils.screenshots import guardar_screenshot
 from utils.logger import obtener_logger
+from pytest_html import extras
 
 LOGGER = obtener_logger("conftest")
 
@@ -66,7 +68,7 @@ def checkout_page(driver):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Registra el resultado de cada test y, si un test de UI falla, guarda un screenshot."""
+    """Registra el resultado de cada test; si un test de UI falla, guarda y adjunta un screenshot."""
     resultado = yield
     reporte = resultado.get_result()
 
@@ -82,5 +84,14 @@ def pytest_runtest_makereport(item, call):
             if driver is not None:
                 ruta = guardar_screenshot(driver, item.name)
                 LOGGER.error("Screenshot guardado: %s", ruta)
-                # Se guarda para que el reporte HTML la incluya (Paso 9)
-                reporte.screenshot = str(ruta)
+                # Se incrusta la imagen en el reporte HTML (base64)
+                with open(ruta, "rb") as archivo:
+                    imagen_base64 = base64.b64encode(archivo.read()).decode("utf-8")
+                lista_extras = getattr(reporte, "extras", [])
+                lista_extras.append(extras.image(imagen_base64))
+                reporte.extras = lista_extras
+
+
+def pytest_html_report_title(report):
+    """Título que se muestra arriba del reporte HTML."""
+    report.title = "Reporte de pruebas - Proyecto Final Automation Testing"
