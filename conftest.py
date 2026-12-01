@@ -9,6 +9,9 @@ from pages.checkout_page import CheckoutPage
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 from utils.screenshots import guardar_screenshot
+from utils.logger import obtener_logger
+
+LOGGER = obtener_logger("conftest")
 
 USUARIO_VALIDO = "standard_user"
 PASSWORD_VALIDO = "secret_sauce"
@@ -29,6 +32,11 @@ def driver():
     yield navegador
     navegador.quit()
 
+@pytest.fixture(autouse=True)
+def registrar_inicio_test(request):
+    """Deja constancia en el log de cuándo empieza cada test."""
+    LOGGER.info("===== INICIO: %s =====", request.node.name)
+    yield
 
 @pytest.fixture
 def login_page(driver):
@@ -58,13 +66,21 @@ def checkout_page(driver):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Si un test de UI falla, guarda un screenshot y lo asocia al test."""
+    """Registra el resultado de cada test y, si un test de UI falla, guarda un screenshot."""
     resultado = yield
     reporte = resultado.get_result()
 
-    if reporte.when == "call" and reporte.failed:
-        driver = item.funcargs.get("driver")
-        if driver is not None:
-            ruta = guardar_screenshot(driver, item.name)
-            # Se guarda para que el reporte HTML la incluya
-            reporte.screenshot = str(ruta)
+    if reporte.when == "call":
+        LOGGER.info(
+            "RESULTADO: %s -> %s (%.2fs)",
+            item.name, reporte.outcome.upper(), reporte.duration,
+        )
+        if reporte.failed:
+            motivo = call.excinfo.exconly() if call.excinfo else "desconocido"
+            LOGGER.error("Motivo del fallo en %s: %s", item.name, motivo)
+            driver = item.funcargs.get("driver")
+            if driver is not None:
+                ruta = guardar_screenshot(driver, item.name)
+                LOGGER.error("Screenshot guardado: %s", ruta)
+                # Se guarda para que el reporte HTML la incluya (Paso 9)
+                reporte.screenshot = str(ruta)
