@@ -1,0 +1,7 @@
+usuario,password,resultado_esperado,mensaje_esperado
+standard_user,secret_sauce,exito,
+locked_out_user,secret_sauce,error,locked out
+usuario_inexistente,clave_incorrecta,error,Username and password do not match
+standard_user,clave_incorrecta,error,Username and password do not match
+,secret_sauce,error,Username is required
+standard_user,,error,Password is required
