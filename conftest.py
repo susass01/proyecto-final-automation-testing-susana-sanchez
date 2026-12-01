@@ -8,6 +8,7 @@ from pages.cart_page import CartPage
 from pages.checkout_page import CheckoutPage
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
+from utils.screenshots import guardar_screenshot
 
 USUARIO_VALIDO = "standard_user"
 PASSWORD_VALIDO = "secret_sauce"
@@ -54,3 +55,16 @@ def cart_page(driver):
 @pytest.fixture
 def checkout_page(driver):
     return CheckoutPage(driver)
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Si un test de UI falla, guarda un screenshot y lo asocia al test."""
+    resultado = yield
+    reporte = resultado.get_result()
+
+    if reporte.when == "call" and reporte.failed:
+        driver = item.funcargs.get("driver")
+        if driver is not None:
+            ruta = guardar_screenshot(driver, item.name)
+            # Se guarda para que el reporte HTML la incluya
+            reporte.screenshot = str(ruta)
