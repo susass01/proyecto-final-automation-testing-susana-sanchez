@@ -9,7 +9,7 @@ from utils.config import URL_BASE_UI
 class LoginPage(BasePage):
     """Acciones y elementos de la pantalla de login."""
 
-    # Localizadores: viven aquí, no en los tests
+    # Localizadores
     CAMPO_USUARIO = (By.ID, "user-name")
     CAMPO_PASSWORD = (By.ID, "password")
     BOTON_LOGIN = (By.ID, "login-button")
@@ -22,7 +22,7 @@ class LoginPage(BasePage):
     def iniciar_sesion(self, usuario, password):
         """Completa las credenciales y presiona el botón de login."""
         self.escribir(self.CAMPO_USUARIO, usuario)
-        self.escribir(self.CAMPO_PASSWORD, password)
+        self.escribir(self.CAMPO_PASSWORD, password, sensible=True)
         self.hacer_click(self.BOTON_LOGIN)
 
     def obtener_mensaje_error(self):

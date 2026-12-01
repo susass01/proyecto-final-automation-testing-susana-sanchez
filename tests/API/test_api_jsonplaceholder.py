@@ -4,13 +4,28 @@ import pytest
 import requests
 
 from utils.config import TIMEOUT_API, URL_BASE_API
+from utils.logger import obtener_logger
+
+LOGGER = obtener_logger("API")
+
+
+def _registrar_respuesta(respuesta, *args, **kwargs):
+    """Hook de Requests: registra método, URL y código de cada petición."""
+    LOGGER.info(
+        "%s %s -> %s (%.0f ms)",
+        respuesta.request.method,
+        respuesta.request.url,
+        respuesta.status_code,
+        respuesta.elapsed.total_seconds() * 1000,
+    )
 
 
 @pytest.fixture
 def sesion_api():
-    """Sesión HTTP reutilizable que se cierra al terminar cada test."""
+    """Sesión HTTP reutilizable que registra cada petición y se cierra al terminar."""
     sesion = requests.Session()
     sesion.headers.update({"Accept": "application/json"})
+    sesion.hooks["response"].append(_registrar_respuesta)
     yield sesion
     sesion.close()
 
