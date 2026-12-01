@@ -1,0 +1,30 @@
+[
+  {
+    "descripcion": "datos validos",
+    "nombre": "Susana",
+    "apellido": "Sanchez",
+    "codigo_postal": "1000",
+    "mensaje_esperado": "Thank you"
+  },
+  {
+    "descripcion": "sin nombre",
+    "nombre": "",
+    "apellido": "Sanchez",
+    "codigo_postal": "1000",
+    "mensaje_esperado": "First Name is required"
+  },
+  {
+    "descripcion": "sin apellido",
+    "nombre": "Susana",
+    "apellido": "",
+    "codigo_postal": "1000",
+    "mensaje_esperado": "Last Name is required"
+  },
+  {
+    "descripcion": "sin codigo postal",
+    "nombre": "Susana",
+    "apellido": "Sanchez",
+    "codigo_postal": "",
+    "mensaje_esperado": "Postal Code is required"
+  }
+]
